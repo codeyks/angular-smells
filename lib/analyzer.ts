@@ -13,6 +13,10 @@ import { overusingAnyType } from "./detectors/overusing-any-type";
 import { tooManyInputs } from "./detectors/too-many-inputs";
 import { largeFile } from "./detectors/large-file";
 import { excessiveParentToChild } from "./detectors/excessive-parent-to-child-communication";
+import { inefficientMethodBindingInTemplates } from "./detectors/inefficient-method-binding-in-templates";
+import { coupledServices } from "./detectors/coupled-services";
+import { propDrilling } from "./detectors/prop-drilling";
+import { duplicatedComponent } from "./detectors/duplicated-component";
 
 export type AnalysisOutput = {
   [key: string]: {
@@ -23,6 +27,7 @@ export type AnalysisOutput = {
 export type AnalyzerParams = {
   ast: ParseResult<File> | null;
   file: TSXFile;
+  allFiles?: TSXFile[];
 };
 
 export type AnalyzerFunction<T> = (params: AnalyzerParams) => T;
@@ -31,12 +36,13 @@ type Analyzers = {
   [key: string]: AnalyzerFunction<SourceLocation[]>;
 }
 
-export const analyzeFile = (file: TSXFile): AnalysisOutput => {
+export const analyzeFile = (file: TSXFile, allFiles?: TSXFile[]): AnalysisOutput => {
   const ast = parseAST(file);
 
   const params: AnalyzerParams = {
     ast,
-    file
+    file,
+    allFiles,
   };
 
   const analyzers: Analyzers = {
@@ -46,7 +52,11 @@ export const analyzeFile = (file: TSXFile): AnalysisOutput => {
     overusingAnyType,
     tooManyInputs,
     largeFile,
-    excessiveParentToChild
+    excessiveParentToChild,
+    inefficientMethodBindingInTemplates,
+    coupledServices,
+    propDrilling,
+    duplicatedComponent
   };
 
   return {
@@ -61,9 +71,10 @@ export const analyzeFile = (file: TSXFile): AnalysisOutput => {
 
 export const analyze = async (path: string) => {
   const analysis: AnalysisOutput[] = [];
+  const files = await readFiles(path);
 
-  for (const file of await readFiles(path)) {
-    analysis.push(analyzeFile(file));
+  for (const file of files) {
+    analysis.push(analyzeFile(file, files));
   }
 
   return analysis;

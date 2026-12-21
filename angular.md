@@ -218,6 +218,6 @@ In Angular, large files commonly emerge when developers embed templates directly
 
 ### Duplicated component
 
-**Duplicated Component** manifests when multiple Angular components within a project share highly similar or identical structure, logic, or functionality. Consequently, such duplication leads to redundancy in the codebase. Furthermore, the presence of duplicated components suggests insufficient abstraction and poor reuse of common functionalities.
+**Duplicated Component** manifests when multiple Angular components within a project share highly similar or identical structure, logic, or functionality, or when a component contains repeated method bodies. Consequently, such duplication leads to redundancy in the codebase. Furthermore, the presence of duplicated components suggests insufficient abstraction and poor reuse of common functionalities.
 
 ---

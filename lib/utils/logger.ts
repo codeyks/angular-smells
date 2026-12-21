@@ -9,6 +9,10 @@ type SmellAbbreviation =
   | "TMI"
   | "LF"
   | "EPC"
+  | "IMBT"
+  | "CS"
+  | "PD"
+  | "DC";
 
 const smellsMap: Record<string, SmellAbbreviation> = {
   overusingAnyType: "ANY",
@@ -17,7 +21,11 @@ const smellsMap: Record<string, SmellAbbreviation> = {
   directDomManipulation: "DOM",
   tooManyInputs: "TMI",
   largeFile: "LF",
-  excessiveParentToChild: "EPC"
+  excessiveParentToChild: "EPC",
+  inefficientMethodBindingInTemplates: "IMBT",
+  coupledServices: "CS",
+  propDrilling: "PD",
+  duplicatedComponent: "DC",
 }
 
 type SmellAnalysis = {
@@ -26,7 +34,22 @@ type SmellAnalysis = {
 
 type LoggerOutput = {
   file: string;
-} & SmellAnalysis
+  total: number;
+} & SmellAnalysis;
+
+const smellCodes: SmellAbbreviation[] = [
+  "DOM",
+  "IIC",
+  "LC",
+  "ANY",
+  "TMI",
+  "LF",
+  "EPC",
+  "IMBT",
+  "CS",
+  "PD",
+  "DC",
+];
 
 export const logger = (analyzeOutput: AnalysisOutput[]) => {
   const smellsOutput: LoggerOutput[] = [];
@@ -44,13 +67,35 @@ export const logger = (analyzeOutput: AnalysisOutput[]) => {
 
     const outputEntry: LoggerOutput = {
       file: path.relative(process.cwd(), pathToFile),
-      ...analysisData
-    }
+      ...analysisData,
+      total: smellCodes.reduce(
+        (count, code) => count + (analysisData[code] === 1 ? 1 : 0),
+        0
+      ),
+    };
 
-    if(Object.values(analysisData).some(value => value === 1 || value === "Y")) {
+    if (outputEntry.total > 0) {
       smellsOutput.push(outputEntry);
     }
   });
 
-  return smellsOutput;
-}
+  const columnTotals = smellCodes.reduce<Record<string, number>>(
+    (totals, code) => {
+      totals[code] = smellsOutput.reduce(
+        (count, row) => count + (row[code] === 1 ? 1 : 0),
+        0
+      );
+      return totals;
+    },
+    {}
+  );
+
+  return [
+    ...smellsOutput,
+    {
+      file: "TOTAL",
+      ...columnTotals,
+      total: smellsOutput.reduce((count, row) => count + row.total, 0),
+    },
+  ];
+};

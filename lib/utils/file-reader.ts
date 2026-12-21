@@ -28,26 +28,43 @@ export const readFile = async (
 }
 
 const readDirectory = async (dirPath: string): Promise<TSXFile[]> => {
-  const directoryEntries = await fs.readdir(dirPath, { withFileTypes: true });
+  const filePaths: string[] = [];
+  const directories = [dirPath];
 
-  const filePromises = directoryEntries.map(async (entry) => {
-    const fullPath = path.join(dirPath, entry.name);
-    
-    if (entry.isDirectory()) {
-      return readDirectory(fullPath);
+  while (directories.length > 0) {
+    const currentDirectory = directories.pop()!;
+    const entries = await fs.readdir(currentDirectory, {
+      withFileTypes: true,
+    });
+
+    for (const entry of entries) {
+      const fullPath = path.join(currentDirectory, entry.name);
+      if (entry.isDirectory()) {
+        directories.push(fullPath);
+      } else if (
+        entry.isFile() &&
+        (entry.name.endsWith(".ts") || entry.name.endsWith(".html"))
+      ) {
+        filePaths.push(fullPath);
+      }
     }
+  }
 
-    if (entry.isFile() && (entry.name.endsWith(".ts") || entry.name.endsWith(".html"))) {
-      return readFile(fullPath);
+  const files = new Array<TSXFile>(filePaths.length);
+  let nextFileIndex = 0;
+  const readNextFile = async () => {
+    while (nextFileIndex < filePaths.length) {
+      const index = nextFileIndex++;
+      files[index] = await readFile(filePaths[index]);
     }
+  };
+  const workerCount = Math.min(16, filePaths.length);
 
-    return [];
-  });
-
-  const files = await Promise.all(filePromises);
-
-  return files.flat();
-}
+  await Promise.all(
+    Array.from({ length: workerCount }, () => readNextFile())
+  );
+  return files;
+};
 
 export async function readFiles(inputPath: string): Promise<TSXFile[]> {
   if (!isValidPath(inputPath)) {

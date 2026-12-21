@@ -7,7 +7,9 @@
     "lib": "lib"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "count-smells": "tsx lib/count-smells.ts",
+    "count-smells-all": "tsx lib/run-batch-count-smells.ts",
+    "test": "tsx test-suite/accuracy.ts && tsx test-suite/detector-verification.ts"
   },
   "repository": {
     "type": "git"
