@@ -34,6 +34,14 @@ Finds and counts code smells in Angular projects.
    ```powershell
    npm run count-smells-all -- "C:\path\to\projects" --output "results.csv"
    ```
+4. LOC
+## LOC Measurement: `generate_loc_count.py`
+
+This script calculates Lines of Code (`Total_LOC`) for the repository dataset, used for size filtering (`Total_LOC >= 500`), partial correlation control, and smell density calculations (`smells / KLOC`).
+
+- **Files scanned:** `.ts`, `.tsx`, `.js`, and `.jsx` source files.
+- **Exclusions:** Skips blank lines, comments (`//`, `/* ... */`), test files (`*.spec.*`, `*.test.*`), and build/dependency folders (`node_modules`, `dist`, `build`, `out`, `.angular`, `.git`, `e2e`, etc.).
+- **Usage:** Set the target folder path inside `generate_loc_count.py` and run `python generate_loc_count.py` to print file-level and total LOC counts to the terminal.
 
 ## Dataset: `angular_repos_updated.xlsx`
 
