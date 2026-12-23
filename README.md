@@ -37,7 +37,7 @@ Finds and counts code smells in Angular projects.
 4. LOC
 ## LOC Measurement: `generate_loc_count.py`
 
-This script calculates Lines of Code (`Total_LOC`) for the repository dataset, used for size filtering (`Total_LOC >= 500`), partial correlation control, and smell density calculations (`smells / KLOC`).
+This script calculates Lines of Code (`Total_LOC`) for the repository dataset, used for size filtering (`Total_LOC >= 500`), partial correlation control, and smell density calculations (`smells / KLOC`). We have not used cloc tool because it does not gives us count of relevant files and cannot be customised for our requirements.
 
 - **Files scanned:** `.ts`, `.tsx`, `.js`, and `.jsx` source files.
 - **Exclusions:** Skips blank lines, comments (`//`, `/* ... */`), test files (`*.spec.*`, `*.test.*`), and build/dependency folders (`node_modules`, `dist`, `build`, `out`, `.angular`, `.git`, `e2e`, etc.).
@@ -48,7 +48,7 @@ This script calculates Lines of Code (`Total_LOC`) for the repository dataset, u
 This file contains the curated, age-balanced dataset of public, open-source Angular GitHub repositories used in our empirical study of Angular code smells.
 
 ### Overview
-- **Repositories:** 297 unique, non-fork GitHub repositories (snapshot date: November 16, 2026)
+- **Repositories:** 297 total
 - **Age balance:** 3 equal cohorts (`n = 99` each): Young (`< 2.5` years), Mid-age (`2.5 - < 7.5` years), and Mature (`>= 7.5` years)
 
 ### Key Columns
