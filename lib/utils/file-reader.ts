@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { TSXFile } from "../types";
+import { isExcludedPath, isSpecFile, isSupportedInputFile } from "./exclude-utils";
 
 const isValidPath = async (inputPath: string): Promise<boolean> => {
   return await fs.stat(inputPath).then(() => true).catch(() => false);
@@ -40,10 +41,11 @@ const readDirectory = async (dirPath: string): Promise<TSXFile[]> => {
     for (const entry of entries) {
       const fullPath = path.join(currentDirectory, entry.name);
       if (entry.isDirectory()) {
-        directories.push(fullPath);
+        if (!isExcludedPath(fullPath)) directories.push(fullPath);
       } else if (
         entry.isFile() &&
-        (entry.name.endsWith(".ts") || entry.name.endsWith(".html"))
+        isSupportedInputFile(entry.name) &&
+        !isSpecFile(entry.name)
       ) {
         filePaths.push(fullPath);
       }
@@ -67,14 +69,14 @@ const readDirectory = async (dirPath: string): Promise<TSXFile[]> => {
 };
 
 export async function readFiles(inputPath: string): Promise<TSXFile[]> {
-  if (!isValidPath(inputPath)) {
+  if (!(await isValidPath(inputPath))) {
     console.log("Please provide a valid directory");
-    process.exit(0);
+    return [];
   }
 
   const stats = await fs.stat(inputPath);
 
-  if (stats.isFile() && (inputPath.endsWith(".ts") || inputPath.endsWith(".html"))) {
+  if (stats.isFile() && isSupportedInputFile(inputPath) && !isSpecFile(inputPath)) {
     return [await readFile(inputPath)];
   }
 
@@ -82,6 +84,6 @@ export async function readFiles(inputPath: string): Promise<TSXFile[]> {
     return readDirectory(inputPath);
   }
 
-  console.log("The provided path is neither a valid file or a directory");
-  process.exit(0);
+  console.log("The provided path is neither a supported file or a directory");
+  return [];
 }

@@ -1,7 +1,7 @@
 import { AnalyzerParams } from "../analyzer";
 import { SourceLocation, TSXFile } from "../types";
 import { classUsesProperty, ComponentFacts, getComponentFacts } from "../utils/angular-source";
-import { filterAnalyzableFiles, isExcludedPath, samePath, uniqueLocations } from "../utils/exclude-utils";
+import { filterAnalyzableFiles, isExcludedPath, isSupportedSourceFile, samePath, uniqueLocations } from "../utils/exclude-utils";
 import { collectTemplateExpressions, isPureForward, referencesIdentifier, TemplateExpression } from "../utils/template-scan";
 
 interface IndexedProject {
@@ -15,7 +15,7 @@ const projectIndex = (allFiles: TSXFile[]): IndexedProject => {
   if (cached) return cached;
   const models: ComponentFacts[] = [];
   for (const file of filterAnalyzableFiles(allFiles)) {
-    if (!file.path.endsWith(".ts")) continue;
+    if (!isSupportedSourceFile(file.path)) continue;
     models.push(...getComponentFacts(file, allFiles));
   }
   const index = { models };

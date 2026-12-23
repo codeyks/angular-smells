@@ -1,7 +1,7 @@
 import { AnalyzerParams } from "../analyzer";
 import { SourceLocation } from "../types";
 import { astFor, getComponentFacts } from "../utils/angular-source";
-import { findFileByPath, isExcludedPath, uniqueLocations } from "../utils/exclude-utils";
+import { findFileByPath, isExcludedPath, isSupportedSourceFile, uniqueLocations } from "../utils/exclude-utils";
 import { collectTemplateExpressions, hasMethodCall, lineAt } from "../utils/template-scan";
 
 const bindingKinds = new Set(["interpolation", "binding", "structural", "control"]);
@@ -33,8 +33,8 @@ export const inefficientMethodBindingInTemplates = (
   if (isExcludedPath(file.path)) return [];
   const allow = new Set(allowList);
 
-  if (file.path.endsWith(".html")) return scanTemplate(file.content, file.path, 1, allow);
-  if (!file.path.endsWith(".ts")) return [];
+  if (file.path.toLowerCase().endsWith(".html")) return scanTemplate(file.content, file.path, 1, allow);
+  if (!isSupportedSourceFile(file.path)) return [];
 
   astFor(file, params.ast);
   const locations: SourceLocation[] = [];

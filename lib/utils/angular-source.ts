@@ -2,12 +2,27 @@ import { parse, ParseResult } from "@babel/parser";
 import traverse from "@babel/traverse";
 import * as t from "@babel/types";
 import { File } from "@babel/types";
+import { isSupportedSourceFile } from "./exclude-utils";
 import { TSXFile } from "../types";
 import { loadRelativeFile } from "./exclude-utils";
 import { maskStrings, stripComments } from "./template-scan";
 
-const astCache = new WeakMap<TSXFile, ParseResult<File> | null>();
+const AST_CACHE_LIMIT = 32;
+const astCache = new Map<TSXFile, ParseResult<File> | null>();
 const factsCache = new WeakMap<TSXFile, ComponentFacts[]>();
+
+const cacheAST = (
+  file: TSXFile,
+  ast: ParseResult<File> | null
+): ParseResult<File> | null => {
+  astCache.delete(file);
+  astCache.set(file, ast);
+  if (astCache.size > AST_CACHE_LIMIT) {
+    const oldestFile = astCache.keys().next().value;
+    if (oldestFile) astCache.delete(oldestFile);
+  }
+  return ast;
+};
 
 export interface InputProp {
   name: string;
@@ -33,25 +48,30 @@ export interface ComponentFacts {
 
 export const astFor = (file: TSXFile, provided?: ParseResult<File> | null): ParseResult<File> | null => {
   if (provided) {
-    astCache.set(file, provided);
-    return provided;
+    return cacheAST(file, provided);
   }
-  if (astCache.has(file)) return astCache.get(file) ?? null;
-  if (!file.path.endsWith(".ts")) {
-    astCache.set(file, null);
-    return null;
+  if (astCache.has(file)) {
+    const cached = astCache.get(file) ?? null;
+    return cacheAST(file, cached);
+  }
+  if (!isSupportedSourceFile(file.path)) {
+    return cacheAST(file, null);
   }
   try {
     const ast = parse(file.content, {
       sourceType: "module",
       sourceFilename: file.path,
-      plugins: ["typescript", "decorators-legacy", "classProperties"],
+      plugins: [
+        "typescript",
+        "jsx",
+        "decorators-legacy",
+        "classProperties",
+        "objectRestSpread",
+      ],
     });
-    astCache.set(file, ast);
-    return ast;
+    return cacheAST(file, ast);
   } catch {
-    astCache.set(file, null);
-    return null;
+    return cacheAST(file, null);
   }
 };
 

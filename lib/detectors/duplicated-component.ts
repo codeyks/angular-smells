@@ -1,7 +1,7 @@
 import { AnalyzerParams } from "../analyzer";
 import { SourceLocation, TSXFile } from "../types";
 import { ComponentFacts, getComponentFacts } from "../utils/angular-source";
-import { filterAnalyzableFiles, isExcludedPath, samePath, uniqueLocations } from "../utils/exclude-utils";
+import { filterAnalyzableFiles, isExcludedPath, isSupportedSourceFile, samePath, uniqueLocations } from "../utils/exclude-utils";
 
 interface ComponentSig {
   filePath: string;
@@ -59,7 +59,7 @@ const sigFromFacts = (facts: ComponentFacts): ComponentSig => {
 
 const signatures = (file: TSXFile, allFiles?: TSXFile[], ast?: AnalyzerParams["ast"]): ComponentSig[] => {
   if (sigCache.has(file)) return sigCache.get(file) ?? [];
-  if (isExcludedPath(file.path) || !file.path.endsWith(".ts")) {
+  if (isExcludedPath(file.path) || !isSupportedSourceFile(file.path)) {
     sigCache.set(file, []);
     return [];
   }

@@ -3,7 +3,7 @@ import * as t from "@babel/types";
 import { AnalyzerParams } from "../analyzer";
 import { SourceLocation, TSXFile } from "../types";
 import { astFor, hasDecorator } from "../utils/angular-source";
-import { filterAnalyzableFiles, isExcludedPath, loadRelativeFile } from "../utils/exclude-utils";
+import { filterAnalyzableFiles, isExcludedPath, isSupportedSourceFile, loadRelativeFile } from "../utils/exclude-utils";
 
 interface ImportBinding {
   imported: string;
@@ -68,7 +68,10 @@ const serviceIdFor = (
   const imported = binding?.imported ?? localName;
   if (binding?.source.startsWith(".")) {
     const resolved = loadRelativeFile(file, binding.source, allFiles)
-      ?? loadRelativeFile(file, `${binding.source}.ts`, allFiles);
+      ?? loadRelativeFile(file, `${binding.source}.ts`, allFiles)
+      ?? loadRelativeFile(file, `${binding.source}.tsx`, allFiles)
+      ?? loadRelativeFile(file, `${binding.source}.js`, allFiles)
+      ?? loadRelativeFile(file, `${binding.source}.jsx`, allFiles);
     if (resolved) return `file:${resolved.path.replace(/\\/g, "/").toLowerCase()}`;
   }
   return `name:${imported}`;
@@ -149,7 +152,7 @@ const usageIndex = (allFiles: TSXFile[]): UsageIndex => {
   if (cached) return cached;
   const index: UsageIndex = new Map();
   for (const file of filterAnalyzableFiles(allFiles)) {
-    if (!file.path.endsWith(".ts")) continue;
+    if (!isSupportedSourceFile(file.path)) continue;
     recordFile(file, allFiles, index);
   }
   usageCache.set(allFiles, index);
