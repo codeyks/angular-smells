@@ -2,7 +2,7 @@ import os
 import re
 
 # Set path to the single folder you want to scan
-TARGET_FOLDER = r'S:/Fall term/ELEC 876 - SR/New project SR/angular repos SRC/CoreSyncHub__ngx-query'
+TARGET_FOLDER = r'path_to_root_folder'
 
 EXTENSIONS = ('.ts', '.tsx', '.js', '.jsx')
 

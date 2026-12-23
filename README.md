@@ -1,3 +1,5 @@
+Kshitij Sharma - @codeyks
+
 ## Reference
 - **Paper:** Nunes et al., *"An empirical evaluation of code smell detection in Angular applications"* ([arXiv:2604.27893](https://arxiv.org/abs/2604.27893))
 - **Author's GitHub:** [github.com/maykongsn](https://github.com/maykongsn) (Maykon)
